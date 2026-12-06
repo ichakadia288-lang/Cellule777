@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>Cellule 7 — Jeu d'enquête</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--card2:#20242d;--txt:#ece8df;--mut:#9a9588;--acc:#e8a33d;--ok:#5cc48a;--bad:#e05d5d;--line:#2b303b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+#app{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+.hero{text-align:center;padding:18px 0 8px}
+.logo{font-size:34px;font-weight:800;letter-spacing:.18em}
+.logo b{color:var(--acc)}
+.sub{color:var(--mut);margin:8px 0 0;font-size:15px}
+.stats{display:flex;gap:10px;margin:16px 0}
+.stats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:24px;color:var(--acc)}
+.stats span{font-size:13px;color:var(--mut)}
+.daily{width:100%;text-align:left;background:linear-gradient(135deg,#3a2a0e,#241a08);border:1px solid var(--acc);border-radius:14px;padding:14px 16px;margin-bottom:6px}
+.daily small{color:var(--acc);letter-spacing:.12em;font-weight:700;font-size:12px}
+.daily strong{display:block;font-size:19px;margin:4px 0}
+.daily em{display:block;font-style:normal;color:var(--mut);font-size:14px}
+.sec{font-size:15px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin:22px 0 8px}
+.case{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;text-align:left}
+.case .num{width:34px;height:34px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--acc);flex:none}
+.case .ci{flex:1;min-width:0}
+.case .ci b{display:block}
+.case .ci small{color:var(--mut)}
+.case .st{color:var(--acc);letter-spacing:2px;flex:none}
+.how{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mut);margin-top:6px}
+.how b{color:var(--txt)}
+.link{background:none;border:none;color:var(--mut);text-decoration:underline;margin-top:18px;padding:6px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;flex:none}
+.ttl{font-weight:700;font-size:18px}
+.time{margin-bottom:10px;font-size:13px;color:var(--mut)}
+.bar{height:8px;background:var(--card2);border-radius:6px;overflow:hidden;margin-bottom:4px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.brief{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.brief small{color:var(--acc);font-weight:700;letter-spacing:.08em}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:14px}
+.tabs button.on{background:var(--acc);color:#1a1205;border-color:var(--acc);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.ct{font-weight:700;margin-bottom:6px}
+.role{color:var(--mut);font-size:14px;margin:-2px 0 8px}
+.card p{margin:6px 0}
+.btn{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;text-align:left;margin-top:6px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.main{background:var(--acc);color:#1a1205;border-color:var(--acc);font-weight:700;text-align:center}
+.btn.danger{background:var(--bad);color:#fff;border-color:var(--bad);font-weight:700;text-align:center}
+.qa{border-left:3px solid var(--acc);padding:2px 0 2px 10px;margin:8px 0}
+.qa .q{color:var(--mut);font-size:14px}
+.empty{color:var(--mut);text-align:center;padding:20px 0}
+.msg{background:#3a1717;border:1px solid var(--bad);color:#ffd6d6;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.carnet li{margin-bottom:8px}
+.res{text-align:center}
+.res .big{font-size:42px;color:var(--acc);letter-spacing:6px;margin:6px 0}
+.res h2{margin:4px 0 8px}
+.win{color:var(--ok)}
+.lose{color:var(--bad)}
+.sol{text-align:left;background:var(--card2);border-radius:10px;padding:12px;margin:12px 0;font-size:15px}
+.share{white-space:pre-wrap;text-align:left;background:var(--card2);border-radius:10px;padding:10px;font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Active JavaScript pour jouer à Cellule 7.</noscript>
+<script>
+"use strict";
+
+/* ---------- Réglages ---------- */
+var BUDGET = 60, COST_L = 6, COST_Q = 4;
+
+/* ---------- Les affaires ---------- */
+var CASES = [
+{
+  id: "coffre",
+  titre: "Le coffre de la coopérative",
+  cadre: "Village de Kélébougou · Facile",
+  briefing: "480 000 FCFA ont disparu du coffre de la coopérative Jigiya pendant la nuit, la veille du grand marché. Le coffre n'a pas été forcé. Trois personnes avaient accès à la coopérative hier.",
+  lieux: [
+    { n: "Le coffre", t: "La serrure est intacte : le coffre a été ouvert avec sa clé. Juste devant, dans la boue rouge séchée, il y a l'empreinte d'une chaussure fermée à semelle lisse." },
+    { n: "La cour", t: "Il a plu cette nuit et la boue est fraîche. Un seul chemin d'empreintes va du portail à la porte du bureau : ce sont des chaussures fermées." },
+    { n: "Le bureau du trésorier", t: "La clé du coffre est rangée dans un tiroir qui ne ferme pas à clé. Toutes les personnes qui travaillent ici connaissent cette cachette." }
+  ],
+  suspects: [
+    { id: "seydou", nom: "Seydou Traoré", role: "Trésorier, 52 ans", q: [
+      ["Où étiez-vous cette nuit ?", "Chez moi, couché dès 21 h. Ma femme pourra le confirmer."],
+      ["Qui connaît la cachette de la clé ?", "Tout le monde ici. Je la laisse dans le tiroir depuis des années, c'est plus pratique."],
+      ["Quelles chaussures portez-vous ?", "Des sandales, toujours. Mes pieds ne supportent rien d'autre."]
+    ]},
+    { id: "awa", nom: "Awa Coulibaly", role: "Gardienne de nuit, 34 ans", q: [
+      ["Que s'est-il passé cette nuit ?", "La pluie a commencé vers 22 h. Je me suis abritée dans la cabane près du portail jusqu'à minuit, puis j'ai fait ma ronde. Rien d'anormal."],
+      ["Qui est venu hier ?", "Bakary a livré du mil en fin d'après-midi. Il est reparti avant la nuit, d'après ce qu'il m'a dit."],
+      ["Quelles chaussures portez-vous ?", "Des sandales en plastique. Ce sont les seules qui supportent la pluie."]
+    ]},
+    { id: "bakary", nom: "Bakary Keïta", role: "Commerçant, 41 ans", q: [
+      ["Quand êtes-vous reparti ?", "À 20 h, avant la nuit. Il pleuvait déjà, j'étais trempé en arrivant chez moi."],
+      ["Pourquoi étiez-vous ici ?", "Pour livrer du mil, rien d'autre."],
+      ["Quelles chaussures portez-vous ?", "Mes bottines de marché. Je ne les quitte jamais."]
+    ]}
+  ],
+  coupable: "bakary",
+  solution: "Awa affirme que la pluie n'a commencé qu'à 22 h. Bakary prétend qu'il pleuvait déjà quand il est parti à 20 h : il ment, il était encore là après 22 h. Les empreintes dans la boue sont celles de chaussures fermées, comme ses bottines, alors que Seydou et Awa portent des sandales."
+},
+{
+  id: "mangues",
+  titre: "Le camion de mangues",
+  cadre: "Dépôt de Dougoubougou · Moyen",
+  briefing: "Un camion chargé de trois tonnes de mangues a disparu du dépôt pendant la nuit. Il fallait relever la barrière pour sortir. Trois personnes ont des raisons de savoir comment faire.",
+  lieux: [
+    { n: "La barrière du dépôt", t: "La barrière n'a pas été forcée. Elle est bloquée par un verrou à manivelle : sans la manivelle, impossible de la relever." },
+    { n: "La gare routière", t: "Le receveur du dernier car de 19 h est formel : le chauffeur Moussa est monté à bord. Il n'y a plus aucun car avant le matin." },
+    { n: "La cabane du gardien", t: "La manivelle est accrochée à son crochet, mais elle est couverte d'huile fraîche, la même que celle qui fuit sous le camion." }
+  ],
+  suspects: [
+    { id: "moussa", nom: "Moussa Dembélé", role: "Chauffeur, 38 ans", q: [
+      ["Où étiez-vous cette nuit ?", "Chez ma sœur, à 30 km. J'ai pris le dernier car, celui de 19 h."],
+      ["Que savez-vous du camion ?", "Il perdait de l'huile depuis deux jours. Je l'avais dit au grossiste."],
+      ["Qui peut ouvrir la barrière ?", "Personne sans la manivelle. Elle est dans la cabane du gardien."]
+    ]},
+    { id: "fanta", nom: "Fanta Sidibé", role: "Grossiste, 45 ans", q: [
+      ["Où étiez-vous cette nuit ?", "À la maison, le téléphone éteint. Mon mari dort comme une pierre, il ne dira rien."],
+      ["Saviez-vous pour l'huile ?", "Oui, Moussa me l'avait dit lundi. Je comptais faire réparer après la livraison."],
+      ["Qui a la manivelle ?", "Le gardien, et lui seul. Je n'y ai jamais touché."]
+    ]},
+    { id: "ibrahima", nom: "Ibrahima Camara", role: "Gardien, 50 ans", q: [
+      ["Où étiez-vous cette nuit ?", "À mon poste, devant la barrière, toute la nuit. Je n'ai pas fermé l'œil."],
+      ["Avez-vous vu passer le camion ?", "Non, rien vu. J'ai juste entendu un moteur vers minuit."],
+      ["Où est la manivelle ?", "Sur son crochet, dans ma cabane. Personne n'y touche jamais."]
+    ]}
+  ],
+  coupable: "ibrahima",
+  solution: "La barrière ne se relève qu'avec la manivelle, rangée dans la cabane d'Ibrahima, et elle est couverte d'huile fraîche du camion. Ibrahima dit être resté éveillé à son poste devant la barrière sans rien voir passer : c'est impossible. Moussa a pris le dernier car de 19 h, et Fanta n'a jamais touché à la manivelle."
+},
+{
+  id: "coupe",
+  titre: "La coupe disparue",
+  cadre: "Tournoi du lycée · Moyen",
+  briefing: "Pendant la cérémonie de clôture du tournoi, la coupe a disparu de sa vitrine. Le public sait seulement que la coupe a été volée. Une seule personne a laissé échapper un détail qu'elle ne devrait pas connaître.",
+  lieux: [
+    { n: "La vitrine", t: "Le verre est intact. La vitrine a été ouverte avec une clé, sans aucune trace d'effraction. La coupe a disparu." },
+    { n: "Le gardien Tidiane", t: "Tidiane a découvert la vitrine vide à 21 h 40. Il n'a prévenu que le directeur, qui lui a demandé de n'en parler à personne : tout le monde croit seulement que la coupe a disparu." },
+    { n: "La salle des fêtes", t: "Le directeur a prononcé son discours sur la scène de 21 h à 21 h 45, devant trois cents personnes. Il n'a pas quitté la scène une seconde." }
+  ],
+  suspects: [
+    { id: "souleymane", nom: "Souleymane Diallo", role: "Directeur du lycée", q: [
+      ["Que s'est-il passé ?", "Je faisais mon discours quand on m'a dit que la coupe avait disparu. Quelle honte pour l'école."],
+      ["Qui a la clé de la vitrine ?", "Le gardien et moi, chacun un double. Personne d'autre."],
+      ["Qui soupçonnez-vous ?", "Personne. Le voleur a profité du bruit de la fête, voilà tout."]
+    ]},
+    { id: "mariam", nom: "Mariam Konaté", role: "Entraîneuse de l'équipe finaliste", q: [
+      ["Où étiez-vous ?", "Je suis sortie du vestiaire à 21 h pour la photo de groupe, juste à côté de la vitrine."],
+      ["La coupe vous intéressait ?", "Mon équipe l'a perdue en finale, mais je ne suis pas rancunière."],
+      ["Que pensez-vous du vol ?", "Un voleur qui ne casse même pas le verre, c'est quelqu'un qui savait où trouver la clé."]
+    ]},
+    { id: "oumar", nom: "Oumar Sanogo", role: "Journaliste du quartier", q: [
+      ["Où étiez-vous ?", "Dans la salle, je photographiais le public pour mon article."],
+      ["Avez-vous des photos ?", "Oui. La vitrine était pleine et brillante sur ma dernière photo, à 20 h 50."],
+      ["Avez-vous remarqué quelque chose ?", "Vers 21 h 40, le gardien courait en criant. Je l'ai suivi : la vitrine était vide."]
+    ]}
+  ],
+  coupable: "mariam",
+  solution: "Seuls le gardien et le directeur savaient que le verre n'avait pas été brisé : le public croit seulement que la coupe a disparu. Mariam parle pourtant d'un voleur qui n'a pas cassé le verre : elle le sait, parce que c'est elle. Le directeur était sur scène devant trois cents personnes, et Oumar n'a vu la vitrine vide qu'après le gardien."
+},
+{
+  id: "examen",
+  titre: "Le sujet d'examen fuité",
+  cadre: "Lycée de Ségou · Difficile",
+  briefing: "Le sujet de l'examen de 8 h s'est retrouvé entre les mains d'élèves avant l'épreuve. Quelqu'un a ouvert l'enveloppe et fait des copies en trop pour les vendre. Trois adultes et élèves étaient là tôt ce matin.",
+  lieux: [
+    { n: "L'armoire des sujets", t: "L'armoire n'a pas été forcée : elle a été ouverte avec sa clé, que seule la professeure Aminata détient. L'enveloppe du sujet a été ouverte, puis recollée." },
+    { n: "La photocopieuse", t: "Le compteur indique 45 copies faites à 6 h 10. La classe compte 30 élèves : il y a 15 copies de trop." },
+    { n: "Le registre du portail", t: "Entrées : Yacouba à 5 h 50, Aminata à 6 h 05, Lamine à 6 h 40. Yacouba est ressorti à 6 h 20 avec un cartable plein." }
+  ],
+  suspects: [
+    { id: "aminata", nom: "Aminata Doumbia", role: "Professeure de mathématiques", q: [
+      ["Quand êtes-vous arrivée ?", "À 6 h 05, pour préparer la salle. J'ai fait 30 copies, pas une de plus."],
+      ["Qui a la clé de l'armoire ?", "Moi seule. Elle ne quitte jamais ma poche."],
+      ["Que pensez-vous de Yacouba ?", "Il traîne à l'école beaucoup trop tôt. Ça ne me plaît pas."]
+    ]},
+    { id: "lamine", nom: "Lamine Sow", role: "Surveillant général", q: [
+      ["Quand êtes-vous arrivé ?", "À 6 h 40, comme tous les jours. Les copies étaient déjà faites."],
+      ["Et le cartable de Yacouba ?", "Je l'ai vérifié à la sortie : il rapportait des livres à la bibliothèque."],
+      ["La clé de l'armoire ?", "Je n'y ai jamais touché, c'est le domaine des professeurs."]
+    ]},
+    { id: "yacouba", nom: "Yacouba Cissé", role: "Élève délégué de classe", q: [
+      ["Pourquoi étiez-vous là à 5 h 50 ?", "J'étais venu chercher mon livre de maths oublié. Je suis ressorti à 6 h 20."],
+      ["Avez-vous vu la photocopieuse ?", "Elle tournait quand je suis passé devant la salle des professeurs. Madame Aminata était à côté."],
+      ["Êtes-vous entré dans la salle des professeurs ?", "Jamais. Les élèves n'ont pas le droit."]
+    ]}
+  ],
+  coupable: "aminata",
+  solution: "Seule Aminata a la clé de l'armoire, qui n'a pas été forcée, et elle était à l'école à 6 h 10, quand le compteur a enregistré 45 copies au lieu de 30. Elle prétend n'en avoir fait que 30. Lamine est arrivé à 6 h 40, trop tard, et le cartable de Yacouba ne contenait que des livres."
+},
+{
+  id: "piment",
+  titre: "Le piment de trop",
+  cadre: "Concours de cuisine · Difficile",
+  briefing: "Le riz au gras de Mama Rokia, grande favorite du concours, a été saboté : quelqu'un a jeté une poignée de piment dans sa marmite quelques minutes avant la dégustation du jury. Quatre personnes étaient près des stands. Tu n'auras pas assez de temps pour tout vérifier : choisis bien.",
+  lieux: [
+    { n: "La marmite", t: "Le piment jeté dans la marmite est du piment rouge séché et moulu, pas du piment frais. Il y en a aussi une trace sur le rebord, comme si on l'avait versé d'un sachet." },
+    { n: "Les stands", t: "Un seul stand utilise du piment moulu : celui de Salif. Son bocal est plein à ras bord, intact. Tous les autres cuisinent uniquement avec du piment frais." },
+    { n: "Le stand de Mariétou", t: "Un tablier est accroché au stand de Mariétou. Sa poche est tachée de poudre rouge fine, encore fraîche." }
+  ],
+  suspects: [
+    { id: "salif", nom: "Salif Ouattara", role: "Concurrent, stand 2", q: [
+      ["Où étiez-vous ?", "À mon stand, je finissais mon tô. Regardez mon bocal de piment moulu : plein, personne n'y a touché."],
+      ["Avez-vous prêté du piment ?", "Une pincée à Mariétou ce matin, dans un petit sachet."],
+      ["Qui en voulait à Rokia ?", "Beaucoup disent qu'elle gagne toujours. Moi, je préfère battre les gens à la loyale."]
+    ]},
+    { id: "marietou", nom: "Mariétou Bagayoko", role: "Concurrente, stand 3", q: [
+      ["Où étiez-vous ?", "À mon stand, je préparais ma sauce."],
+      ["Quel piment utilisez-vous ?", "Du piment frais seulement. Je n'utilise jamais de poudre."],
+      ["Que pensez-vous de Rokia ?", "Elle mérite sa réputation. Je n'ai rien contre elle."]
+    ]},
+    { id: "ousmane", nom: "Ousmane Fofana", role: "Membre du jury", q: [
+      ["Où étiez-vous ?", "À la table du jury, à vingt mètres. Je goûtais les entrées."],
+      ["Et le piment ?", "Je ne supporte pas le piment, même la poudre me fait éternuer."],
+      ["Avez-vous vu quelqu'un ?", "Rien. Mes yeux étaient sur mon carnet de notes."]
+    ]},
+    { id: "aicha", nom: "Aïcha Maïga", role: "Assistante de Rokia", q: [
+      ["Où étiez-vous ?", "Je tenais la marmite avec Rokia. Je suis allée chercher de l'eau pendant cinq minutes."],
+      ["Et le piment ?", "J'ai coupé du piment frais ce matin, mes doigts brûlent encore."],
+      ["Avez-vous vu quelqu'un près de la marmite ?", "Quand je suis revenue, quelqu'un s'éloignait en tablier, mais je n'ai vu que son dos."]
+    ]}
+  ],
+  coupable: "marietou",
+  solution: "La poudre est du piment moulu, et seul Salif en possède, mais son bocal est plein : il n'a rien versé. Salif reconnaît pourtant avoir donné une pincée de poudre à Mariétou, qui jure ne jamais en utiliser. Son tablier est taché de poudre fraîche, et Aïcha a vu quelqu'un en tablier s'éloigner de la marmite. Ousmane, le juge, était à vingt mètres et ne supporte pas le piment."
+}
+];
+
+/* ---------- Outils ---------- */
+var app = document.getElementById("app");
+var game = null, resetAsk = false;
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function shuffle(a) {
+  a = a.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function fmt(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function today() { return fmt(new Date()); }
+function yesterday() { var d = new Date(); d.setDate(d.getDate() - 1); return fmt(d); }
+function dayNumber() {
+  var d = new Date();
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+}
+function dailyCase() { return CASES[dayNumber() % CASES.length]; }
+function starStr(n) { return "★".repeat(n) + "☆".repeat(3 - n); }
+function findCase(id) { return CASES.filter(function (c) { return c.id === id; })[0]; }
+
+/* ---------- Progression (sauvegarde locale) ---------- */
+function emptyProg() { return { stars: {}, streak: 0, lastDaily: "", dailyDone: "" }; }
+function loadProg() {
+  try {
+    var raw = localStorage.getItem("cellule7");
+    if (raw) {
+      var p = JSON.parse(raw);
+      var e = emptyProg();
+      for (var k in e) { if (p[k] === undefined) p[k] = e[k]; }
+      return p;
+    }
+  } catch (err) {}
+  return emptyProg();
+}
+function saveProg() {
+  try { localStorage.setItem("cellule7", JSON.stringify(prog)); } catch (err) {}
+}
+var prog = loadProg();
+
+/* ---------- Accueil ---------- */
+function home() {
+  game = null;
+  var total = 0;
+  for (var k in prog.stars) total += prog.stars[k];
+  var dc = dailyCase();
+  var done = prog.dailyDone === today();
+  var h = '<header class="hero"><div class="logo">CELLULE <b>7</b></div>' +
+    '<p class="sub">Interroge les suspects, fouille les lieux, puis accuse le coupable. Ton temps d\'enquête est limité : chaque action compte.</p></header>';
+  h += '<div class="stats"><div><b>' + total + '</b><span>étoiles sur ' + (CASES.length * 3) + '</span></div>' +
+    '<div><b>' + prog.streak + '</b><span>jour' + (prog.streak > 1 ? "s" : "") + ' de suite</span></div></div>';
+  h += '<button class="daily" data-act="start" data-id="' + dc.id + '"><small>AFFAIRE DU JOUR</small><strong>' + esc(dc.titre) + '</strong><em>' +
+    (done ? "Déjà résolue aujourd'hui ✓ — rejoue pour battre ton score" : "La même enquête pour tous les joueurs, aujourd'hui") + '</em></button>';
+  h += '<h2 class="sec">Toutes les affaires</h2>';
+  CASES.forEach(function (c, i) {
+    h += '<button class="case" data-act="start" data-id="' + c.id + '"><span class="num">' + (i + 1) + '</span>' +
+      '<span class="ci"><b>' + esc(c.titre) + '</b><small>' + esc(c.cadre) + '</small></span>' +
+      '<span class="st">' + starStr(prog.stars[c.id] || 0) + '</span></button>';
+  });
+  h += '<div class="how"><b>Comment jouer :</b> fouille les lieux et interroge les suspects pour trouver des contradictions. ' +
+    'Chaque action coûte du temps. Plus il t\'en reste quand tu trouves le coupable, plus tu gagnes d\'étoiles. ' +
+    'Deux fausses accusations et l\'enquête est perdue.</div>';
+  h += '<div style="text-align:center"><button class="link" data-act="reset">' +
+    (resetAsk ? "Toucher encore pour effacer ma progression" : "Effacer ma progression") + '</button></div>';
+  app.innerHTML = h;
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Partie ---------- */
+function startCase(id) {
+  var c = findCase(id);
+  if (!c) return;
+  game = {
+    c: c, left: BUDGET, seenL: {}, seenQ: {}, carnet: [], err: 0,
+    tab: "lieux", open: null, pending: null, done: null, msg: "",
+    sus: shuffle(c.suspects.map(function (s, i) { return i; })),
+    qord: c.suspects.map(function (s) { return shuffle(s.q.map(function (q, i) { return i; })); })
+  };
+  renderGame();
+  window.scrollTo(0, 0);
+}
+
+function renderGame() {
+  var g = game, c = g.c;
+  var h = '<div class="top"><button class="back" data-act="home">‹ Accueil</button><div class="ttl">' + esc(c.titre) + '</div></div>';
+  h += '<div class="time"><div class="bar"><i style="width:' + Math.max(0, g.left / BUDGET * 100) + '%"></i></div>Temps d\'enquête : ' + g.left + ' / ' + BUDGET +
+    ' · Erreurs : ' + g.err + ' / 2</div>';
+  h += '<div class="brief"><small>L\'AFFAIRE</small><br>' + esc(c.briefing) + '</div>';
+  if (g.msg) h += '<div class="msg">' + esc(g.msg) + '</div>';
+  var tabs = [["lieux", "Lieux"], ["sus", "Suspects"], ["carnet", "Carnet"], ["acc", "Accuser"]];
+  h += '<div class="tabs">';
+  tabs.forEach(function (t) {
+    h += '<button data-act="tab" data-t="' + t[0] + '" class="' + (g.tab === t[0] ? "on" : "") + '">' + t[1] + '</button>';
+  });
+  h += '</div>';
+
+  if (g.tab === "lieux") {
+    c.lieux.forEach(function (l, i) {
+      h += '<div class="card"><div class="ct">📍 ' + esc(l.n) + '</div>';
+      if (g.seenL[i]) h += '<p>' + esc(l.t) + '</p>';
+      else h += '<button class="btn" data-act="lieu" data-i="' + i + '"' + (g.left < COST_L ? " disabled" : "") + '>Fouiller (−' + COST_L + ')</button>';
+      h += '</div>';
+    });
+  } else if (g.tab === "sus") {
+    g.sus.forEach(function (si) {
+      var s = c.suspects[si];
+      h += '<div class="card"><div class="ct">👤 ' + esc(s.nom) + '</div><div class="role">' + esc(s.role) + '</div>';
+      if (g.open === si) {
+        g.qord[si].forEach(function (qi) {
+          var key = si + "-" + qi;
+          if (g.seenQ[key]) {
+            h += '<div class="qa"><div class="q">« ' + esc(s.q[qi][0]) + ' »</div>' + esc(s.q[qi][1]) + '</div>';
+          } else {
+            h += '<button class="btn" data-act="ask" data-s="' + si + '" data-q="' + qi + '"' + (g.left < COST_Q ? " disabled" : "") +
+              '>❓ ' + esc(s.q[qi][0]) + ' (−' + COST_Q + ')</button>';
+          }
+        });
+        h += '<button class="btn" data-act="close">Fermer l\'interrogatoire</button>';
+      } else {
+        h += '<button class="btn" data-act="open" data-s="' + si + '">Interroger</button>';
+      }
+      h += '</div>';
+    });
+  } else if (g.tab === "carnet") {
+    if (!g.carnet.length) h += '<div class="empty">Ton carnet est vide. Fouille un lieu ou interroge un suspect.</div>';
+    else {
+      h += '<div class="card"><ul class="carnet" style="padding-left:18px;margin:0">';
+      g.carnet.forEach(function (e) { h += '<li>' + esc(e) + '</li>'; });
+      h += '</ul></div>';
+    }
+  } else {
+    h += '<div class="card"><div class="ct">Qui est le coupable ?</div><p style="color:var(--mut);margin-top:0">Une fausse accusation te coûte des étoiles. À la deuxième, l\'enquête est perdue.</p>';
+    g.sus.forEach(function (si) {
+      var s = c.suspects[si];
+      if (g.pending === si) {
+        h += '<button class="btn danger" data-act="accuse" data-s="' + si + '">Confirmer : accuser ' + esc(s.nom) + '</button>';
+      } else {
+        h += '<button class="btn" data-act="pend" data-s="' + si + '">Accuser ' + esc(s.nom) + '</button>';
+      }
+    });
+    h += '</div>';
+  }
+  app.innerHTML = h;
+}
+
+function computeStars(g) {
+  var base = g.left >= 24 ? 3 : (g.left >= 12 ? 2 : 1);
+  return Math.max(1, base - g.err);
+}
+
+function shareText(g) {
+  var c = g.c, n = g.done.stars;
+  var dc = dailyCase();
+  return "Cellule 7 — " + (c.id === dc.id ? "Affaire du jour : " : "") + c.titre + "\n" + starStr(n) +
+    "\nRésolue avec " + g.left + " points de temps restants. Tu fais mieux ?";
+}
+
+function renderEnd() {
+  var g = game, c = g.c, d = g.done;
+  var culprit = c.suspects.filter(function (s) { return s.id === c.coupable; })[0];
+  var h = '<div class="top"><button class="back" data-act="home">‹ Accueil</button><div class="ttl">' + esc(c.titre) + '</div></div>';
+  h += '<div class="card res">';
+  if (d.win) {
+    h += '<h2 class="win">Affaire résolue !</h2><div class="big">' + starStr(d.stars) + '</div>' +
+      '<p>Le coupable était <b>' + esc(culprit.nom) + '</b>.</p>';
+  } else {
+    h += '<h2 class="lose">Enquête perdue</h2><div class="big">' + starStr(0) + '</div>' +
+      '<p>Le coupable était <b>' + esc(culprit.nom) + '</b>.</p>';
+  }
+  h += '<div class="sol"><b>Ce qui le trahissait :</b><br>' + esc(c.solution) + '</div>';
+  if (d.win) {
+    h += '<button class="btn main" data-act="share">Partager mon score</button><div id="shareout"></div>';
+  }
+  h += '<button class="btn main" data-act="next" style="margin-top:10px">Affaire suivante</button>' +
+    '<button class="btn" data-act="retry" style="text-align:center">Rejouer cette affaire</button>' +
+    '<button class="btn" data-act="home" style="text-align:center">Retour à l\'accueil</button></div>';
+  app.innerHTML = h;
+  window.scrollTo(0, 0);
+}
+
+function finish(win) {
+  var g = game, c = g.c;
+  g.done = { win: win, stars: win ? computeStars(g) : 0 };
+  if (win) {
+    var old = prog.stars[c.id] || 0;
+    if (g.done.stars > old) prog.stars[c.id] = g.done.stars;
+    if (c.id === dailyCase().id && prog.dailyDone !== today()) {
+      prog.streak = (prog.lastDaily === yesterday()) ? prog.streak + 1 : 1;
+      prog.lastDaily = today();
+      prog.dailyDone = today();
+    }
+    saveProg();
+  }
+}
+
+function copyText(t) {
+  return new Promise(function (resolve) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { resolve(true); }, function () { resolve(fallbackCopy(t)); });
+        return;
+      }
+    } catch (e) {}
+    resolve(fallbackCopy(t));
+  });
+}
+function fallbackCopy(t) {
+  try {
+    var ta = document.createElement("textarea");
+    ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
+/* ---------- Clics ---------- */
+app.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-act]");
+  if (!b || b.disabled) return;
+  var a = b.dataset.act;
+
+  if (a === "home") { resetAsk = false; home(); return; }
+  if (a === "start") { startCase(b.dataset.id); return; }
+  if (a === "reset") {
+    if (resetAsk) { prog = emptyProg(); saveProg(); resetAsk = false; }
+    else resetAsk = true;
+    home();
+    return;
+  }
+  if (!game) return;
+  var g = game, c = g.c;
+
+  if (a === "share") {
+    var txt = shareText(g);
+    if (navigator.share) {
+      navigator.share({ text: txt }).catch(function () {});
+      return;
+    }
+    copyText(txt).then(function (ok) {
+      var out = document.getElementById("shareout");
+      if (out) out.innerHTML = '<div class="share">' + esc(txt) + '</div><p style="color:var(--mut);font-size:14px">' +
+        (ok ? "Copié ! Colle-le dans WhatsApp ou ailleurs." : "Copie ce texte et envoie-le à tes amis.") + '</p>';
+    });
+    return;
+  }
+  if (a === "next") {
+    var idx = CASES.indexOf(c);
+    startCase(CASES[(idx + 1) % CASES.length].id);
+    return;
+  }
+  if (a === "retry") { startCase(c.id); return; }
+
+  g.msg = "";
+  if (a === "tab") { g.tab = b.dataset.t; g.pending = null; }
+  else if (a === "lieu") {
+    var i = +b.dataset.i;
+    if (!g.seenL[i] && g.left >= COST_L) {
+      g.left -= COST_L; g.seenL[i] = true;
+      g.carnet.push("📍 " + c.lieux[i].n + " : " + c.lieux[i].t);
+    }
+  } else if (a === "open") { g.open = +b.dataset.s; }
+  else if (a === "close") { g.open = null; }
+  else if (a === "ask") {
+    var si = +b.dataset.s, qi = +b.dataset.q, key = si + "-" + qi;
+    if (!g.seenQ[key] && g.left >= COST_Q) {
+      g.left -= COST_Q; g.seenQ[key] = true;
+      var s = c.suspects[si];
+      g.carnet.push("👤 " + s.nom + " — « " + s.q[qi][0] + " » " + s.q[qi][1]);
+    }
+  } else if (a === "pend") { g.pending = +b.dataset.s; }
+  else if (a === "accuse") {
+    var who = c.suspects[+b.dataset.s];
+    g.pending = null;
+    if (who.id === c.coupable) { finish(true); }
+    else {
+      g.err += 1;
+      if (g.err >= 2) { finish(false); }
+      else g.msg = "Ce n'est pas " + who.nom + ". Tu as encore une chance : réfléchis aux contradictions.";
+    }
+  }
+  if (g.done) renderEnd(); else renderGame();
+});
+
+home();
+</script>
+</body>
+</html>
